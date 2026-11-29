@@ -9,6 +9,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from capture_source import check_command
+from check_relations import inspect_relations
 
 
 def label_text(value):
@@ -34,7 +35,7 @@ def inspect(flow_path, diagram=None):
     require(isinstance(flow, dict), 'flow 须为对象')
     if not isinstance(flow, dict):
         return flow, errors
-    require(flow.get('schema_version') == 1, 'schema_version 须为 1')
+    require(flow.get('schema_version') in (1, 2), 'schema_version 须为 1 或 2')
     scope = flow.get('scope', {})
     require(isinstance(scope, dict), 'scope 须为对象')
     scope = scope if isinstance(scope, dict) else {}
@@ -134,10 +135,15 @@ def inspect(flow_path, diagram=None):
         require(edge.get('kind') in ('flow', 'sync', 'async', 'return'), f'{eid}: 缺少连线 kind')
     review = flow.get('review', {})
     require(isinstance(review, dict) and review.get('semantic') == 'completed', '需要 agent 完成 semantic 语义复核')
+    if flow.get('schema_version') == 2 and isinstance(flow.get('scope'), dict):
+        try:
+            errors.extend(inspect_relations(flow, groups))
+        except (TypeError, KeyError, AttributeError) as exc:
+            errors.append(f'v2 关系字段类型错误：{exc}')
     if diagram is not None:
         tree = ET.parse(diagram)
         pages = tree.getroot().findall('diagram')
-        require(len(pages) == 1, 'v1 每次仅支持单页流程图')
+        require(len(pages) == 1, '每次构建仅支持单页；主图与局部图使用独立目录')
         cells = {c.get('id'): c for c in tree.getroot().findall('.//mxCell')}
         for pid in participants:
             c = cells.get(pid)

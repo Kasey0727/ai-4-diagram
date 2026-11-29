@@ -25,8 +25,17 @@ def analysis_hash(flow):
 def qualifications(flow):
     unverified_deploy = any(r['deployment']['status'] != 'verified' for r in flow['repositories'])
     unverified_config = any(r['configuration']['status'] == 'unverified' for r in flow['repositories'])
-    return [label for condition, label in ((unverified_deploy, '生产部署版本未核实'),
+    boundaries = [label for condition, label in ((unverified_deploy, '生产部署版本未核实'),
              (unverified_config, '运行配置未核实')) if condition]
+    if flow.get('schema_version') == 1:
+        boundaries.append('旧版清单：未执行 v2 关系检查')
+    elif flow.get('scope', {}).get('scenario_status') == 'unverified':
+        boundaries.append('业务场景未核实')
+    if any(o.get('order_status') == 'unverified' for o in flow.get('orchestrations', [])):
+        boundaries.append('部分编排顺序未核实')
+    if any(e.get('message', {}).get('unknown_id') for e in flow['edges'] if e.get('kind') == 'async'):
+        boundaries.append('部分消息路由未核实')
+    return boundaries
 
 
 def report(flow, diagram_revision):
@@ -36,6 +45,13 @@ def report(flow, diagram_revision):
              '证据脚本检查版本、片段和图形映射；代码语义由 agent 复核，不代表实际请求轨迹。', '']
     for key in ('request', 'entry', 'start', 'end', 'detail'):
         lines.append(f'- {key}：{flow["scope"][key]}')
+    for key in ('domain', 'product_line', 'channel', 'entry_kind', 'scenario_status', 'figure_role'):
+        if key in flow['scope']:
+            lines.append(f'- {key}：{flow["scope"][key]}')
+    if flow.get('navigation'):
+        lines += ['', '## 业务导航（检索线索）', '',
+                  'Wiki/业务资料用于候选定位；以下选择不替代目标 commit 的代码依据。', '',
+                  '```json', json.dumps(flow['navigation'], ensure_ascii=False, indent=2), '```']
     lines += ['', '## 版本与边界', '']
     for repo in flow['repositories']:
         lines += [f'- `{repo["name"]}@{repo["commit"]}`；登记：{repo["registration"]}',
@@ -51,6 +67,21 @@ def report(flow, diagram_revision):
     for item in flow['steps'] + flow['edges']:
         label = item.get('label') or f'{item["source"]} → {item["target"]}'
         lines.append(f'- `{item["id"]}` {label}；依据：{", ".join(item.get("evidence_ids", [])) or "未确认"}；未知项：{item.get("unknown_id", "无")}')
+    if flow.get('schema_version') == 2:
+        lines += ['', '## 调用契约、消息与编排', '']
+        for edge in flow['edges']:
+            for field in ('call', 'message'):
+                if edge.get(field):
+                    lines += [f'- `{edge["id"]}` {field}：', '', '```json',
+                              json.dumps(edge[field], ensure_ascii=False, indent=2), '```', '']
+            if edge.get('request_edge'):
+                lines.append(f'- `{edge["id"]}` 返回对应请求：`{edge["request_edge"]}`')
+        for field in ('orchestrations', 'data_access'):
+            lines += [f'### {field}', '', '```json',
+                      json.dumps(flow.get(field, []), ensure_ascii=False, indent=2), '```', '']
+        if flow.get('related_diagrams'):
+            lines += ['## 关联图文件位置', '']
+            lines += [f'- {item["label"]}：`{item["folder"]}`（{item.get("relation", "局部展开")}）' for item in flow['related_diagrams']]
     lines += ['', '## 未确认项与省略项', '']
     lines += [f'- `{u["id"]}`：{u["reason"]}' for u in flow['unknowns']]
     lines += [f'- 省略：{item}' for item in flow.get('omissions', [])]

@@ -1,0 +1,26 @@
+{
+  "source": {"kind": "wiki_hint", "document": "用户提供的 jintiao.md", "wiki_id": 17766, "generated_on": "2026-11-15", "verified_code": false},
+  "scope_note": "21 个核心名称来自 Wiki，不代表全部金条仓库，也不等于团队空间全部 109 个仓库。候选名称尚未映射到完整仓库地址。",
+  "domains": [
+    {"id": "credit", "name": "用户授信域", "keywords": ["授信", "准入", "激活", "风控", "签协议", "出额度", "预开户", "面审"], "repositories": ["xjd-credit", "credit.jintiao.jd.local", "credit-jtfast"], "responsibility": "授信、准入、风控、协议及账户激活", "cautions": ["三套授信体系并存，先确认产品线；credit.jintiao 的简称需要核实实际仓库。"]},
+    {"id": "account", "name": "账户与额度域", "keywords": ["账户", "开户", "额度", "费率", "PLUS", "零用金", "注销"], "repositories": ["xjd_account_core", "xjd-account-facade", "xjd-user-account", "center.cache.baitiao"], "responsibility": "账户生命周期、额度、费率和扩展账户", "cautions": ["facade 为门面，实际读写归属需追踪。", "center.cache.baitiao 是共享缓存，不是金条独占服务。"]},
+    {"id": "lending", "name": "借款交易域", "keywords": ["借款", "贷款申请", "试算", "放款", "资方", "交易", "结清", "分分卡", "小额现金贷"], "repositories": ["xjd_lending", "xjd_lend", "xjd_biz"], "responsibility": "借款编排、试算与业务处理", "cautions": ["xjd_lending 存在节点处理器编排，需查选择器及注册配置。", "库内可能同时支持金条、小额现金贷、分分卡，需确认当前产品。", "xjd_biz 涉及扩容 Kr 体系，后缀仅为定位线索。"]},
+    {"id": "repayment", "name": "还款与账务域", "keywords": ["还款", "减免", "账务", "台账", "债转", "债务转移", "还款计划", "逾期", "扣款", "划扣"], "repositories": ["xjd_repayment", "xjd_ledger", "xjdAutorepay"], "responsibility": "主动/自动还款、还款计划、账务和债务转移", "cautions": ["biz 与 ledger 双轨，不能仅按实体名判定实际系统。", "自动扣款可能从 Quartz 任务进入，勿默认画用户发起。"]},
+    {"id": "settlement", "name": "异步处理与结算域", "keywords": ["异步", "JMQ", "MQ", "消息消费", "结算", "清算", "分润", "计息", "计罚", "退款", "冲销"], "repositories": ["xjd_processor", "xjd_profit"], "responsibility": "事件消费、账务和合同后处理、结算及商户分润", "cautions": ["消息发送、接收与处理完成分别确认。", "processor 的 Kr 分支与主流程可能并行。"]},
+    {"id": "gateway", "name": "网关与前端域", "keywords": ["网关", "渠道", "回调", "前端", "BFF", "App", "RestEasy", "接入"], "repositories": ["xjd_gateway", "xjd_front"], "responsibility": "外部渠道接入和用户端 BFF", "cautions": ["xjd_front 为服务端 BFF，不应仅因 front 名称画成浏览器前端。", "网关回调处理链的顺序需由配置和代码核实。"]},
+    {"id": "operations", "name": "支撑与运营域", "keywords": ["用户信息", "银行卡", "联系人", "实名", "运营", "后台", "代理商", "短信", "推送", "触达", "营销", "断点弹屏"], "repositories": ["xj-user", "xjd_erp", "xjd_message", "xjd-lending-market"], "responsibility": "用户资料、运营后台和消息/营销触达", "cautions": ["消息通知、业务事件和营销触达不是同一处理链。"]}
+  ],
+  "additional_candidates": ["xjd-interest", "xjd_worker", "xjd-lending-mq"],
+  "excluded_groups": ["crpl_*：借钱", "jddx-sc/*：江湖商家", "btmkt/*：白条营销"],
+  "unresolved_aliases": ["xjd/jrm_bullion 与这 21 个名称的对应关系尚未确认，不能假定其已被替代。"],
+  "ownership_hints": [
+    {"entity": "账户、额度", "candidate": "xjd_account_core"},
+    {"entity": "贷款申请单", "candidate": "xjd_lending"},
+    {"entity": "贷款单、还款计划", "candidate": "xjd_biz"},
+    {"entity": "JtLoan、JtPlan", "candidate": "xjd_ledger"},
+    {"entity": "还款单、支付订单", "candidate": "xjd_repayment"},
+    {"entity": "分账与结算", "candidate": "xjd_processor"},
+    {"entity": "分润流水", "candidate": "xjd_profit"},
+    {"entity": "用户资料", "candidate": "xj-user"}
+  ]
+}
