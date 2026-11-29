@@ -1,0 +1,22 @@
+{
+  "source": "text2drawio-skill",
+  "sha256": {
+    "LICENSE": "0d43b46456eda48a9054fbfa915ac80e150f5db5cf90714eda710c02e1df461a",
+    "assets/viewer.html.template": "5b69d71151d467d3fd523ed458857d49ad66626bb8c3a3a2e8e846228aad41bd",
+    "scripts/validate.py": "3effc1cdfd5b43b672630d0dbbc6f233a4925f6469f808e271d8c623530b9540",
+    "scripts/check_conventions.py": "c5eb71f46deeacb8ee7a5fd2b22dff9378f233d505ce5dacb58a05a24b34dfc9",
+    "scripts/normalize_geometry.py": "b83c1e9b29f000c0a602f33a44515db1890a2b31483f83f38622739000c63856",
+    "scripts/build_preview.py": "84e6258809525141417806905aee0700cb48fdd84cf12a99eac953c939557c7b",
+    "scripts/render_svg.py": "8c93143e767fd1ba85e70ca610f96f4fa1a7d0925af73820d6f61e37697e5ec1",
+    "scripts/drawio_cli.py": "a4c1cd83d128b918cfe8dff09ccfecc4208c186b5d8531664549dc09c0680163",
+    "scripts/preview_files.py": "8e083ea10de44a08879b721977d905721ed1589c1b6c89434e76c116ccef9d4f",
+    "scripts/preview_server.py": "0016cc74d965ba75bd7276fde3ff6f5ce6c3f3fc31767ff2f70b33830f4097da",
+    "scripts/edgeports.py": "429f1c8c0be958ef68418d38ddbf4af0e1da9d52f25015ecb599c74fa1b64f7a",
+    "references/swimlane-quickstart.md": "479f96ee674059e9633f3ad61de32d2530da187d1221516d83111aff13c20fe9",
+    "references/diagram-types.md": "f8e95cffacad59def1b8b573b2ddce3a30325c3e832dc0da2b2bc069b8d3a33b",
+    "references/xml-authoring.md": "e1ae48205269b11edbc688993124c89aa9ed10eefcae247b81112717d0d5312b"
+  },
+  "adapted": {
+    "assets/viewer.html.template": "add code-evidence freshness indicator"
+  }
+}

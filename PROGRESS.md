@@ -7,11 +7,13 @@
 1. 每次功能修改或更新，都在本文件新增一条记录，写明时间、修改项和验证结果。
 2. 修改与对应的 `PROGRESS.md` 记录放在同一次 Git 提交中。提交信息采用 Angular 风格：`<type>(<scope>): <subject>`，例如 `feat(skill): support vertical swimlanes`、`fix(diagram): align decision branches`、`docs: update progress log`。常用类型包括 `feat`、`fix`、`docs`、`refactor`、`test`、`chore`。
 3. 项目关联 GitHub 后，每次提交都推送到对应远程仓库；记录关联的提交主题或已有哈希，准确哈希以 Git 历史为准。若远程仓库或推送权限暂不可用，明确记录未推送状态，不把本地提交视为已提交到 GitHub。
+4. `code2drawio-skill` 每次迭代必须递增版本并重新打包为 `code2drawio-skill-vN.zip`，保留旧 ZIP。发布执行 `python3 package_code2drawio.py`（自动选择下一个版本），也可用 `--version N` 明确指定，禁止覆盖已有发布版本。
 
 ## 修改记录
 
 | 时间 | 类型 | 修改项与验证 | 提交 |
 | --- | --- | --- | --- |
+| 2026-11-29 23:59 | `feat` | 实现独立 `code2drawio-skill` v1：依据 XTeam 已确认能力编写固定版本代码检索规范，新增原文快照捕获、流程/证据/图形映射检查、代码分析报告、单次 SVG/PNG 构建和手工编辑后待复核状态；绘图、渲染、HTML 与写回基础复用 text2drawio 资源并记录来源 hash，未修改原技能。新增版本化打包脚本，每次发布递增 vN 并保留旧 ZIP，首包为 `code2drawio-skill-v1.zip`。11 项本地合成测试、CLI 与无 CLI 渲染、PNG 目视检查、HTTP 写回及重启状态恢复通过。XTeam 真实仓库端到端测试待平台验收；skill-creator 验证器因缺少 PyYAML 无法运行，已手动检查 frontmatter、引用与 Python 语法。GitHub 推送及 HTTP/1.1 重试分别遇到 HTTP/2 framing error 和 Empty reply，当前仅本地提交、未推送。 | `feat(skill): add code2drawio v1 with evidence-backed flows` |
 | 2026-11-29 22:52 | `docs` | 在项目根目录新增 `CODE2DRAWIO_DESIGN.md`，整理代码版本核实、XTeam 检索、调用链与泳道识别、代码依据清单、详细程度、绘图交付及实施验收方案；逐处标记并汇总 10 项 XTeam 待确认能力、优先级和缺失时的处理。核对文档引用编号和 Git diff；本次仅新增方案与修改记录，未修改技能代码。GitHub 推送因 443 连接超时失败，当前仅本地提交、未推送。 | `docs: document code2drawio technical design` |
 | 2026-11-29 16:20 | `feat` | 将技能 HTML 的“下载”改为会话文件位置弹层，按用户指定格式显示实际文件夹、SVG 和 `.drawio` 文件名及预览卡失效提示；文件夹默认取输出目录名，支持 `--artifact-folder` 覆盖。编辑中有改动时先写回成功再展示，失败保留编辑器并说明尚未保存；取消浏览器 Blob 下载。生成页占位替换、HTML 转义、JavaScript 语法、模拟点击/关闭及保存成功/失败路径通过；未在 XTeam 沙箱中完成实际点击验收。GitHub 推送两次均因 443 连接超时失败，当前仅本地提交、未推送。 | `feat(viewer): show conversation file locations on download` |
 | 2026-11-27 18:59 | `perf` | 根据 XTeam 分段计时，将常规生图流程改为 `build_preview.py --review-png` 一次生成 SVG 并从同一 SVG 截图复核，省去原先独立 PNG 导出后的第二次官方 viewer 渲染；保留每轮 PNG 视觉检查与最多两轮自动修复。新增简短泳道速查，常规需求只读速查，复杂布局再读完整参考。模拟无 draw.io CLI 的路径已生成 SVG/PNG/HTML 并目视检查 PNG；装有 CLI 的路径也通过，Python 语法及 Git diff 检查通过。XTeam 实际节省时间待平台复测；未加入忽略证书错误的包装脚本。 | `perf(skill): reuse SVG for PNG review` |
