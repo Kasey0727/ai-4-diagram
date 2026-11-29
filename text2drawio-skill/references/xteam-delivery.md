@@ -9,6 +9,7 @@
 - Agent 从需求编写原生、未压缩的 `.drawio` XML；可另写 `notes.json`，包含 `assumptions` 与 `questions` 两个字符串数组。
 - `scripts/build_preview.py` 验证 XML，导出 SVG，用 `assets/viewer.html.template` 生成固定 HTML。SVG 优先由 draw.io CLI 导出；未安装 CLI 时，由 `scripts/render_svg.py` 在无头 Chromium 中加载 diagrams.net 官方 viewer 并提取 SVG。不要让 agent 临时生成页面代码，也不要把示例的扁平 graph JSON 当作泳道图真相来源。
 - HTML 只负责查看 SVG、缩放、打开 draw.io 嵌入编辑器和下载。编辑器通过 draw.io `postMessage` 协议导出最新 XML/SVG；HTML 将两者 POST 给同源服务。
+- “下载”按钮展示会话文件位置提示，不触发沙箱浏览器下载。弹层显示实际输出文件夹名、SVG 文件名和 `.drawio` 文件名；编辑中有修改时先写回成功再显示。文件夹默认取输出目录名；若会话文件列表中的目录不同，构建时用 `--artifact-folder` 指定实际会话相对目录。
 - `scripts/preview_server.py` 每次从 NFS 工作区读取当前 XML，以 SHA-256 版本检测覆盖冲突，校验 XML/SVG，服务端优先用 draw.io CLI、其次用 Chromium 重算 SVG；两者失败才使用浏览器导出的 SVG。随后原子写回 SVG 和 `.drawio`。进程重启后仍以文件为准，不依赖进程记忆。
 
 ## 沙箱运行
@@ -30,3 +31,5 @@ XTeam 反馈其 headless shell 路径为 `/opt/ms-playwright/chromium_headless_s
 服务确认可达后，按 XTeam 当前支持的预览卡协议输出 `wakeapp-app-preview` 代码块，`port` 填实际端口、`route` 填 URL 编码的 HTML 路径。平台材料中出现过 `wakerapp-app-preview` 与 `wakeapp-app-preview` 两种拼写，发布前在 XTeam 环境核对实际解析格式。给出 `.drawio` 会话文件下载入口；不要把静态 CDN 链接当作写回 API。
 
 **平台待核对：** 直接改写 NFS 上的会话文件，是否自动更新 XTeam 已登记的会话附件及其下载链接。如果附件是快照，还需调用 XTeam 的文件登记/刷新能力；本技能目前只保证持久工作区文件与同源预览中的内容一致。
+
+最终回复也要注明实际文件夹名和 SVG/`.drawio` 文件名，避免预览卡失效后用户找不到文件。确认交付文件已在会话文件列表后再告知用户。

@@ -43,6 +43,8 @@
     .dialog { width:min(440px,100%); padding:20px; border:1px solid var(--line); border-radius:12px; background:var(--panel); box-shadow:0 18px 48px rgba(27,31,36,.16); }
     .dialog h2 { margin:0 0 8px; font-size:16px; }
     .dialog p { margin:0; color:var(--muted); line-height:1.6; }
+    .dialog ul { margin:12px 0; padding-left:20px; line-height:1.8; }
+    .dialog code { padding:2px 4px; border-radius:4px; background:var(--bg); overflow-wrap:anywhere; user-select:text; }
     .actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:20px; }
     @media (max-width:760px) { header { display:flex; flex-wrap:nowrap; gap:8px; overflow-x:auto; overflow-y:hidden; } .identity { flex:1 1 0; gap:0; } .filename { display:none; } #previewTools,.toolbar { flex:0 0 auto; } .hint { display:none; } }
   </style>
@@ -64,6 +66,15 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="returnDialog" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden>
     <div class="dialog"><h2 id="dialogTitle">如何处理刚才的修改？</h2><p>应用修改会写回工作区并更新预览；也可以放弃修改返回。</p><div class="actions"><button id="continueEditing" type="button">继续编辑</button><button id="discardChanges" type="button">放弃修改并返回</button><button id="applyChanges" class="primary" type="button">应用修改并返回</button></div></div>
+  </div>
+  <div id="fileDialog" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="fileDialogTitle" aria-describedby="fileDialogMessage" hidden>
+    <div class="dialog">
+      <h2 id="fileDialogTitle">获取流程图文件</h2>
+      <p id="fileDialogMessage">流程图已保存到本会话文件列表的 <code>{{ARTIFACT_FOLDER}}</code> 文件夹。</p>
+      <ul><li>查看 SVG：<code>{{SVG_FILENAME}}</code></li><li>可编辑源文件：<code>{{FILENAME}}</code></li></ul>
+      <p>PS：预览卡失效后，仍可从上述会话文件获取。</p>
+      <div class="actions"><button id="closeFileDialog" class="primary" type="button">知道了</button></div>
+    </div>
   </div>
   <script>
   (() => {
@@ -129,11 +140,13 @@
       clearTimeout(exportTimer); pending = null; busy(false); status.textContent = message;
       notify(message);
     }
-    function downloadXml(xml) {
-      const url = URL.createObjectURL(new Blob([xml], {type:'application/xml;charset=utf-8'}));
-      const link = document.createElement('a'); link.href = url; link.download = filename;
-      document.body.appendChild(link); link.click(); link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000); notify('已下载 .drawio');
+    function showFileLocations() {
+      $('#fileDialog').hidden = false;
+      $('#closeFileDialog').focus();
+    }
+    function closeFileLocations() {
+      $('#fileDialog').hidden = true;
+      download.focus();
     }
     async function refreshFromDisk() {
       try {
@@ -142,7 +155,7 @@
         const data = await response.json();
         currentXml = data.xml; currentRevision = data.revision;
         diagram.src = `./{{SVG_FILENAME}}?revision=${encodeURIComponent(currentRevision)}`;
-      } catch { status.textContent = '静态预览已就绪；写回服务未连接，编辑后请下载本地文件。'; }
+      } catch { status.textContent = '静态预览已就绪；写回服务未连接，可点击“下载”查看已保存文件的位置。'; }
     }
     async function persist(xml, svgData, kind, version) {
       try {
@@ -161,12 +174,11 @@
         });
         dirty = version !== changeVersion;
         pending = null; busy(false);
-        if (kind === 'download') downloadXml(xml);
         if (kind === 'apply' && !dirty) { resetEditor(); showPreview('修改已写回工作区并更新 SVG 预览。'); }
         else status.textContent = dirty ? '编辑期间又有修改，请再次应用或下载。' : '修改已写回工作区，可继续编辑。';
+        if (kind === 'download' && !dirty) showFileLocations();
       } catch (error) {
-        if (kind === 'download') downloadXml(xml);
-        fail(`写回失败：${error.message}。修改仍在编辑器中，可下载本地文件。`);
+        fail(`写回失败：${error.message}。本次修改尚未保存，请保留编辑器并重试。`);
       }
     }
     function sendExport(format, xml) {
@@ -229,9 +241,16 @@
     $('#discardChanges').addEventListener('click', () => { dialog.hidden = true; resetEditor(); showPreview('已放弃本次修改。'); });
     $('#applyChanges').addEventListener('click', () => { dialog.hidden = true; beginExport('apply'); });
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.hidden = true; });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') dialog.hidden = true; });
+    $('#closeFileDialog').addEventListener('click', closeFileLocations);
+    $('#fileDialog').addEventListener('click', event => { if (event.target === $('#fileDialog')) closeFileLocations(); });
+    document.addEventListener('keydown', event => {
+      if (!$('#fileDialog').hidden) {
+        if (event.key === 'Escape') closeFileLocations();
+        if (event.key === 'Tab') { event.preventDefault(); $('#closeFileDialog').focus(); }
+      } else if (event.key === 'Escape') dialog.hidden = true;
+    });
     download.addEventListener('click', () => {
-      if (editor.hidden) downloadXml(currentXml);
+      if (editor.hidden || !dirty) showFileLocations();
       else beginExport('download');
     });
     window.addEventListener('message', event => {

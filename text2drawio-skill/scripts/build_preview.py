@@ -25,7 +25,8 @@ def js_value(value: object) -> str:
 
 
 def build(source: Path, output: Path, title: str, notes: dict, supplied_svg: Path | None,
-          drawio_cli: str | None, review_png: bool = False, png_width: int = 2000) -> dict:
+          drawio_cli: str | None, review_png: bool = False, png_width: int = 2000,
+          artifact_folder: str | None = None) -> dict:
     if review_png and png_width < 1:
         raise ValueError("PNG 宽度必须为正数")
     validate_xml(source.read_bytes())
@@ -75,6 +76,7 @@ def build(source: Path, output: Path, title: str, notes: dict, supplied_svg: Pat
         "{{TITLE}}": html.escape(title, quote=True),
         "{{FILENAME}}": html.escape(target.name, quote=True),
         "{{SVG_FILENAME}}": html.escape(svg.name, quote=True),
+        "{{ARTIFACT_FOLDER}}": html.escape(artifact_folder or output.resolve().name, quote=True),
         "{{XML_JSON}}": js_value(xml.decode("utf-8-sig")),
         "{{FILENAME_JSON}}": js_value(target.name),
         "{{REVISION_JSON}}": js_value(revision(xml)),
@@ -101,6 +103,7 @@ def main() -> None:
     parser.add_argument("--drawio-cli", help="Explicit draw.io CLI path")
     parser.add_argument("--review-png", action="store_true", help="Capture a PNG from the same SVG for visual review")
     parser.add_argument("--png-width", type=int, default=2000)
+    parser.add_argument("--artifact-folder", help="Folder shown in XTeam's conversation file list; defaults to output directory name")
     args = parser.parse_args()
     notes = json.loads(args.notes_json.read_text(encoding="utf-8")) if args.notes_json else {}
     if not isinstance(notes, dict) or any(not isinstance(notes.get(k, []), list) for k in ("assumptions", "questions")):
@@ -108,7 +111,7 @@ def main() -> None:
     try:
         print(json.dumps(build(args.drawio, args.output_dir, args.title, notes,
                                args.svg, args.drawio_cli, args.review_png,
-                               args.png_width), ensure_ascii=False, indent=2))
+                               args.png_width, args.artifact_folder), ensure_ascii=False, indent=2))
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         parser.exit(1, f"error: {exc}\n")
 
