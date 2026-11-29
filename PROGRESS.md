@@ -12,6 +12,7 @@
 
 | 时间 | 类型 | 修改项与验证 | 提交 |
 | --- | --- | --- | --- |
+| 2026-11-29 22:52 | `docs` | 在项目根目录新增 `CODE2DRAWIO_DESIGN.md`，整理代码版本核实、XTeam 检索、调用链与泳道识别、代码依据清单、详细程度、绘图交付及实施验收方案；逐处标记并汇总 10 项 XTeam 待确认能力、优先级和缺失时的处理。核对文档引用编号和 Git diff；本次仅新增方案与修改记录，未修改技能代码。GitHub 推送因 443 连接超时失败，当前仅本地提交、未推送。 | `docs: document code2drawio technical design` |
 | 2026-11-29 16:20 | `feat` | 将技能 HTML 的“下载”改为会话文件位置弹层，按用户指定格式显示实际文件夹、SVG 和 `.drawio` 文件名及预览卡失效提示；文件夹默认取输出目录名，支持 `--artifact-folder` 覆盖。编辑中有改动时先写回成功再展示，失败保留编辑器并说明尚未保存；取消浏览器 Blob 下载。生成页占位替换、HTML 转义、JavaScript 语法、模拟点击/关闭及保存成功/失败路径通过；未在 XTeam 沙箱中完成实际点击验收。GitHub 推送两次均因 443 连接超时失败，当前仅本地提交、未推送。 | `feat(viewer): show conversation file locations on download` |
 | 2026-11-27 18:59 | `perf` | 根据 XTeam 分段计时，将常规生图流程改为 `build_preview.py --review-png` 一次生成 SVG 并从同一 SVG 截图复核，省去原先独立 PNG 导出后的第二次官方 viewer 渲染；保留每轮 PNG 视觉检查与最多两轮自动修复。新增简短泳道速查，常规需求只读速查，复杂布局再读完整参考。模拟无 draw.io CLI 的路径已生成 SVG/PNG/HTML 并目视检查 PNG；装有 CLI 的路径也通过，Python 语法及 Git diff 检查通过。XTeam 实际节省时间待平台复测；未加入忽略证书错误的包装脚本。 | `perf(skill): reuse SVG for PNG review` |
 | 2026-11-27 18:40 | `fix` | 处理 XTeam 新安装版本中 `styles/` 被设为 root:root、权限 `000` 的反馈：移除技能包内不必要的 `styles/` 目录，自动布局改用与旧七个预设角色完全相同的内置黑白配色；新增可重复使用的 ZIP 打包脚本，显式记录剩余目录权限 `0755`。解包后确认没有 `styles/`、目录均可读，并从解包目录运行泳道规范检查和 HTML/SVG 预览构建成功；Python 语法及 Git diff 检查通过。XTeam 安装器是否遵循 ZIP 权限仍需平台复测。 | `fix(skill): remove unreadable styles dependency` |
